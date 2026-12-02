@@ -1,0 +1,26 @@
+{
+  "name": "lp-sentinel",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Solana DEX LP Risk, Impermanent Loss & Real-Yield Stress-Tester powered by CoinGecko On-Chain API",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "lucide-react": "^0.469.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.7",
+    "vitest": "^3.0.5"
+  }
+}

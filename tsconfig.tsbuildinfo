@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/types.ts","./src/vite-env.d.ts","./src/components/payoffchart.tsx","./src/components/pricerangechart.tsx","./src/lib/coingecko.ts","./src/lib/lpmath.test.ts","./src/lib/lpmath.ts","./src/lib/solana.ts"],"version":"5.9.3"}
