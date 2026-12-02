@@ -10,8 +10,13 @@ declare global {
   }
 }
 
-const DEFAULT_RPC =
-  (import.meta.env.VITE_SOLANA_RPC_URL || '').trim() || 'https://api.mainnet-beta.solana.com';
+const CUSTOM_RPC = (import.meta.env.VITE_SOLANA_RPC_URL || '').trim();
+const RPC_ENDPOINTS = [
+  ...(CUSTOM_RPC ? [CUSTOM_RPC] : []),
+  'https://solana-rpc.publicnode.com',
+  'https://solana.drpc.org',
+  'https://api.mainnet-beta.solana.com',
+];
 
 const SOLANA_BASE58_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 
@@ -20,19 +25,29 @@ export function isValidSolanaAddress(address: string): boolean {
 }
 
 async function rpcCall<T>(method: string, params: unknown[]): Promise<T> {
-  const res = await fetch(DEFAULT_RPC, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
-  });
-  if (!res.ok) {
-    throw new Error(`Solana RPC HTTP ${res.status}`);
+  let lastErr: Error | null = null;
+  for (const endpoint of RPC_ENDPOINTS) {
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+      });
+      if (!res.ok) {
+        lastErr = new Error(`Solana RPC HTTP ${res.status} (${endpoint})`);
+        continue;
+      }
+      const json = (await res.json()) as { result?: T; error?: { message?: string } };
+      if (json.error) {
+        lastErr = new Error(json.error.message || 'Solana RPC error');
+        continue;
+      }
+      return json.result as T;
+    } catch (e) {
+      lastErr = e instanceof Error ? e : new Error('Solana RPC network error');
+    }
   }
-  const json = (await res.json()) as { result?: T; error?: { message?: string } };
-  if (json.error) {
-    throw new Error(json.error.message || 'Solana RPC error');
-  }
-  return json.result as T;
+  throw lastErr || new Error('All Solana RPC endpoints failed');
 }
 
 export async function readSolanaWallet(
