@@ -23,6 +23,7 @@ import { fetchPoolOhlcv, fetchSolanaPools, fetchSolPriceUsd } from './lib/coinge
 import {
   assessPoolRisk,
   computeHistoricalMetrics,
+  estimateBreakevenDays25,
   formatCompact,
   simulateScenarios,
 } from './lib/lpMath';
@@ -139,6 +140,11 @@ export default function App() {
     if (!selectedPool) return null;
     return assessPoolRisk(selectedPool, params, candles, scenarios);
   }, [selectedPool, params, candles, scenarios]);
+
+  const breakevenDays = useMemo(
+    () => estimateBreakevenDays25(scenarios, params.horizonDays),
+    [scenarios, params.horizonDays],
+  );
 
   const handleWalletLookup = async (address?: string, source: 'phantom' | 'manual' = 'manual') => {
     setWalletError(null);
@@ -408,6 +414,12 @@ export default function App() {
                   <div className="kpi">
                     <span className="kpi-label">72h Realized Vol</span>
                     <span className="kpi-val">{risk.annualizedVolPct}%</span>
+                  </div>
+                  <div className="kpi">
+                    <span className="kpi-label">-25% IL Breakeven</span>
+                    <span className="kpi-val">
+                      {breakevenDays !== null ? `${breakevenDays}d` : '—'}
+                    </span>
                   </div>
                   <div className={`risk-badge ${risk.grade.toLowerCase()}`}>
                     <span className="risk-score">{risk.riskScore}</span>

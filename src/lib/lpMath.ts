@@ -422,6 +422,18 @@ export function assessPoolRisk(
   };
 }
 
+/**
+ * Estimate how many days of projected swap fees are required to recover
+ * impermanent loss from a -25% drawdown shock. Returns null if fees are zero.
+ */
+export function estimateBreakevenDays25(scenarios: ShockScenario[], horizonDays: number): number | null {
+  const dd25 = scenarios.find((s) => s.priceMovePct === -25);
+  if (!dd25 || dd25.feeIncomeUsd <= 0 || horizonDays <= 0) return null;
+  const dailyFee = dd25.feeIncomeUsd / horizonDays;
+  if (dailyFee <= 0) return null;
+  return Number((Math.abs(dd25.ilUsd) / dailyFee).toFixed(1));
+}
+
 export function formatCompact(n: number): string {
   if (!Number.isFinite(n)) return '0';
   if (Math.abs(n) >= 1_000_000_000) return `${(n / 1_000_000_000).toFixed(2)}B`;
